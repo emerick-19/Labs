@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Northgate Workspace — Sécurité</title>
+<style>
+  :root {
+    --bg:#f4f5f7; --surface:#ffffff; --border:#e2e4e9; --text:#1c1e21;
+    --text-muted:#6b7280; --accent:#15803d; --sidebar:#1c1e21; --sidebar-text:#c6c9cf;
+  }
+  * { box-sizing:border-box; }
+  body { font-family:-apple-system,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--text); margin:0; display:flex; min-height:100vh; }
+  .sidebar { width:220px; background:var(--sidebar); color:var(--sidebar-text); padding:1.2rem 0; flex-shrink:0; }
+  .sidebar .logo { display:flex; align-items:center; gap:.5rem; padding:0 1.2rem 1.2rem; color:#fff; font-weight:600; border-bottom:1px solid #333; margin-bottom:.8rem; }
+  .logo-mark { width:24px; height:24px; border-radius:6px; background:var(--accent); display:flex; align-items:center; justify-content:center; font-size:.8rem; }
+  .nav-item { display:flex; align-items:center; gap:.6rem; padding:.6rem 1.2rem; font-size:.88rem; cursor:pointer; color:var(--sidebar-text); text-decoration:none; }
+  .nav-item:hover { background:#2a2c30; color:#fff; }
+  .nav-item.active { background:#2a2c30; color:#fff; border-left:3px solid var(--accent); padding-left:calc(1.2rem - 3px); }
+  main { flex:1; }
+  header { background:var(--surface); border-bottom:1px solid var(--border); padding:.9rem 2rem; }
+  header h2 { font-size:1rem; margin:0; }
+  .content { padding:2rem; max-width:620px; }
+  .tabs { display:flex; gap:1.5rem; border-bottom:1px solid var(--border); margin-bottom:1.5rem; }
+  .tab { padding:.5rem 0; font-size:.85rem; color:var(--text-muted); cursor:pointer; }
+  .tab.active { color:var(--text); border-bottom:2px solid var(--accent); font-weight:600; }
+  .panel { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:1.5rem; }
+  .panel h3 { font-size:.9rem; margin:0 0 .3rem; }
+  .panel .sub { font-size:.8rem; color:var(--text-muted); margin-bottom:1.2rem; }
+  label { font-size:.8rem; color:var(--text-muted); display:block; margin-bottom:.25rem; }
+  input { width:100%; padding:.55rem .7rem; margin-bottom:1rem; border-radius:6px; border:1px solid var(--border); font-size:.9rem; }
+  input:focus { outline:none; border-color:var(--accent); }
+  button { padding:.55rem 1.1rem; border:none; border-radius:6px; background:var(--accent); color:#fff; cursor:pointer; font-weight:600; font-size:.85rem; }
+  button.ghost { background:transparent; color:#b91c1c; border:1px solid var(--border); }
+  .msg { font-size:.82rem; min-height:1.2em; margin-top:.6rem; }
+  .msg.ok { color:#166534; }
+  .msg.err { color:#b91c1c; }
+  .session-row { display:flex; justify-content:space-between; align-items:center; padding:.7rem 0; border-bottom:1px solid var(--border); font-size:.85rem; }
+  .session-row:last-child { border-bottom:none; }
+  .session-device { font-weight:500; }
+  .session-meta { color:var(--text-muted); font-size:.76rem; }
+  .badge-current { font-size:.68rem; background:#dcfce7; color:#166534; padding:.1rem .5rem; border-radius:10px; margin-left:.5rem; }
+  .toggle-row { display:flex; justify-content:space-between; align-items:center; }
+  .switch { position:relative; width:42px; height:24px; background:#d1d5db; border-radius:12px; cursor:pointer; transition:.2s; }
+  .switch.on { background:var(--accent); }
+  .switch .knob { position:absolute; top:2px; left:2px; width:20px; height:20px; background:#fff; border-radius:50%; transition:.2s; }
+  .switch.on .knob { left:20px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="logo"><div class="logo-mark">N</div> Northgate</div>
+    <a class="nav-item" href="/dashboard.html">📊 Tableau de bord</a>
+    <a class="nav-item" href="/projects.html">🗂 Projets</a>
+    <a class="nav-item" href="/team.html">👥 Équipe</a>
+    <a class="nav-item active" href="/security.html">🔒 Sécurité</a>
+    <a class="nav-item" href="/billing.html">💳 Facturation</a>
+  </div>
+
+  <main>
+    <header><h2>Paramètres du compte</h2></header>
+    <div class="content">
+      <div class="tabs">
+        <div class="tab" data-tab="profil">Profil</div>
+        <div class="tab active" data-tab="password">Mot de passe</div>
+        <div class="tab" data-tab="sessions">Sessions actives</div>
+        <div class="tab" data-tab="twofa">2FA</div>
+      </div>
+
+      <!-- PROFIL -->
+      <div class="panel tabpanel hidden" id="panel-profil">
+        <h3>Informations du profil</h3>
+        <div class="sub">Ces informations sont visibles par les membres de votre équipe.</div>
+        <label>Nom complet</label>
+        <input id="full_name" value="Alice Dubreuil">
+        <label>Email</label>
+        <input value="alice@northgate.io" disabled>
+        <label>Fonction</label>
+        <input id="job_title" value="Administratrice">
+        <button onclick="document.getElementById('msgProfil').textContent='Profil mis à jour.'">Enregistrer</button>
+        <div class="msg ok" id="msgProfil"></div>
+      </div>
+
+      <!-- MOT DE PASSE -->
+      <div class="panel tabpanel" id="panel-password">
+        <h3>Changer le mot de passe</h3>
+        <div class="sub">Pour votre sécurité, confirmez votre mot de passe actuel avant d'en définir un nouveau.</div>
+
+        <div id="step1">
+          <label>Mot de passe actuel</label>
+          <input id="old_password" type="password">
+          <button onclick="checkOld()">Confirmer</button>
+          <div class="msg" id="msg1"></div>
+        </div>
+
+        <div id="step2" style="display:none; margin-top:1.2rem; padding-top:1.2rem; border-top:1px solid var(--border);">
+          <label>Nouveau mot de passe</label>
+          <input id="new_password" type="password">
+          <button onclick="changePassword()">Enregistrer</button>
+          <div class="msg" id="msg2"></div>
+        </div>
+      </div>
+
+      <!-- SESSIONS -->
+      <div class="panel tabpanel hidden" id="panel-sessions">
+        <h3>Sessions actives</h3>
+        <div class="sub">Appareils actuellement connectés à votre compte.</div>
+        <div class="session-row">
+          <div><div class="session-device">Chrome — Linux<span class="badge-current">Cet appareil</span></div><div class="session-meta">192.168.1.94 — Strasbourg, FR — actif maintenant</div></div>
+        </div>
+        <div class="session-row">
+          <div><div class="session-device">Safari — iPhone</div><div class="session-meta">90.12.44.201 — Strasbourg, FR — il y a 2 jours</div></div>
+          <button class="ghost" onclick="this.closest('.session-row').remove()">Révoquer</button>
+        </div>
+        <div class="session-row">
+          <div><div class="session-device">Firefox — Windows</div><div class="session-meta">81.56.9.120 — Paris, FR — il y a 9 jours</div></div>
+          <button class="ghost" onclick="this.closest('.session-row').remove()">Révoquer</button>
+        </div>
+      </div>
+
+      <!-- 2FA -->
+      <div class="panel tabpanel hidden" id="panel-twofa">
+        <h3>Authentification à deux facteurs</h3>
+        <div class="sub">Ajoutez une couche de sécurité supplémentaire à votre compte.</div>
+        <div class="toggle-row">
+          <div>Application d'authentification (TOTP)</div>
+          <div class="switch" id="totpSwitch" onclick="this.classList.toggle('on')"><div class="knob"></div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+<script>
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tabpanel').forEach(p => p.classList.add('hidden'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.tab).classList.remove('hidden');
+  });
+});
+
+function getCookie(name) {
+  const m = document.cookie.match('(?:^|; )' + name + '=([^;]*)');
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+async function checkOld() {
+  const old_password = document.getElementById('old_password').value;
+  const res = await fetch('/api/checker_pass', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': getCookie('XSRF-TOKEN') },
+    body: JSON.stringify({ old_password })
+  });
+  const data = await res.json();
+  const msg = document.getElementById('msg1');
+  if (data.valid) {
+    document.getElementById('step2').style.display = 'block';
+    msg.textContent = '';
+  } else {
+    msg.textContent = 'Mot de passe actuel incorrect.';
+    msg.className = 'msg err';
+  }
+}
+
+async function changePassword() {
+  const new_password = document.getElementById('new_password').value;
+  const res = await fetch('/api/change_passwd', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': getCookie('XSRF-TOKEN') },
+    body: JSON.stringify({ new_password })
+  });
+  const msg = document.getElementById('msg2');
+  if (res.ok) {
+    msg.textContent = 'Mot de passe mis à jour avec succès.';
+    msg.className = 'msg ok';
+  } else {
+    msg.textContent = 'Erreur lors du changement.';
+    msg.className = 'msg err';
+  }
+}
+
+fetch('/api/me', { credentials: 'include' }).then(r => { if (!r.ok) window.location.href = '/login.html'; });
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Northgate Workspace — Connexion</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --surface:#ffffff; --border:#e2e4e9; --text:#1c1e21;
+    --text-muted:#6b7280; --accent:#15803d; --accent-dark:#166534;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; background:var(--bg); color:var(--text); display:flex; align-items:center; justify-content:center; height:100vh; margin:0; }
+  .card { background:var(--surface); padding:2.5rem; border-radius:8px; width:340px; border:1px solid var(--border); box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  .logo { display:flex; align-items:center; gap:.5rem; margin-bottom:1.6rem; }
+  .logo-mark { width:28px; height:28px; border-radius:6px; background:var(--accent); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:.9rem; }
+  .logo-text { font-weight:600; font-size:1.05rem; }
+  h1 { font-size:.95rem; font-weight:500; color:var(--text-muted); margin:0 0 1.4rem; }
+  label { font-size:.8rem; color:var(--text-muted); display:block; margin-bottom:.25rem; }
+  input { width:100%; padding:.55rem .7rem; margin-bottom:1rem; border-radius:6px; border:1px solid var(--border); background:#fff; color:var(--text); font-size:.9rem; }
+  input:focus { outline:none; border-color:var(--accent); }
+  button { width:100%; padding:.6rem; border:none; border-radius:6px; background:var(--accent); color:#fff; cursor:pointer; font-weight:600; font-size:.9rem; }
+  button:hover { background:var(--accent-dark); }
+  .err { color:#b91c1c; font-size:.8rem; min-height:1.1em; margin-top:-.4rem; margin-bottom:.6rem; }
+  .hint { color:var(--text-muted); font-size:.72rem; margin-top:1.2rem; text-align:center; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">
+      <div class="logo-mark">N</div>
+      <div class="logo-text">Northgate Workspace</div>
+    </div>
+    <h1>Connectez-vous à votre espace</h1>
+    <label>Adresse e-mail</label>
+    <input id="email" type="email" value="alice@northgate.io">
+    <label>Mot de passe</label>
+    <input id="password" type="password" value="P@ssw0rd2026">
+    <div class="err" id="err"></div>
+    <button onclick="login()">Se connecter</button>
+    <div class="hint">Environnement de démonstration — identifiants pré-remplis</div>
+  </div>
+
+<script>
+async function login() {
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  const res = await fetch('/api/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  });
+  if (res.ok) {
+    window.location.href = '/dashboard.html';
+  } else {
+    document.getElementById('err').textContent = 'Identifiants invalides';
+  }
+}
+</script>
+</body>
+</html>
