@@ -25,16 +25,16 @@ l'hôte qui l'exécute.
 
 ```
 ┌─────────────────────┐        ┌──────────────────────────────┐
-│   Attaquant          │  HTTP  │  Hôte Linux                   │
-│   (exploit.sh, nc)   │───────▶│  ┌──────────────────────────┐ │
-└─────────────────────┘        │  │ northgate-deploy-agent    │ │
-                                │  │ (Node.js, port 4000)      │ │
-                                │  │ /var/run/docker.sock ◀────┼─┼── monté depuis l'hôte
-                                │  └──────────────────────────┘ │
-                                │              │                │
-                                │              ▼ (escape)        │
-                                │        dockerd (hôte)          │
-                                └────────────────────────────────┘
+│   Attaquant         │  HTTP  │  Hôte Linux                   │
+│   (exploit.sh, nc)  │─────── │  ┌──────────────────────────┐ │
+└─────────────────────┘        │  │ northgate-deploy-agent   │ │
+                               │  │ (Node.js, port 4000)     │ │
+                               │ │ /var/run/docker.sock   ◀──┼─┼── monté depuis l'hôte
+                               │ └──────────────────────────┘   │
+                               │              │                 │
+                               │              ▼ (escape)        │
+                               │        dockerd (hôte)          │
+                               └────────────────────────────────┘
 ```
 
 ---
