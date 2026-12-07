@@ -12,7 +12,7 @@ jobs:
 
       - name: Extract ZIP
         run: |
-          unzip container-escape-lab.zip -d container-escape-lab 
+          unzip Masterclass-lab/container-escape-lab.zip -d Masterclass-lab/container-escape-lab 
 
       - name: Commit extracted files
         run: |
