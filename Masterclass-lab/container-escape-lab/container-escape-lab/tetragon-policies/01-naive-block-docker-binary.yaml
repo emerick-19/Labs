@@ -1,0 +1,26 @@
+# Policy NAÏVE — bloque l'exécution du binaire "docker"
+#
+# Démontre le réflexe intuitif mais insuffisant : filtrer sur le NOM
+# DE L'OUTIL plutôt que sur le COMPORTEMENT. Facilement contournable en
+# parlant directement au socket avec un autre outil (curl, python, nc...).
+#
+# Hook : sys_execve, sur le chemin du binaire lancé.
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: "block-docker-binary-naive"
+spec:
+  kprobes:
+    - call: "sys_execve"
+      syscall: true
+      args:
+        - index: 0
+          type: "string"
+      selectors:
+        - matchArgs:
+            - index: 0
+              operator: "Postfix"
+              values:
+                - "docker"
+          matchActions:
+            - action: Sigkill

@@ -1,0 +1,33 @@
+# Policy DURCIE — bloque tout connect() vers le socket Docker,
+# quel que soit le binaire utilisé (docker, curl, python, un binaire
+# custom compilé sur place...).
+#
+# Hook : security_socket_connect (hook LSM), qui s'exécute pour TOUTE
+# tentative de connexion socket, après copie des données en espace
+# noyau (donc pas de race TOCTOU possible, contrairement à un hook sur
+# un syscall qui lirait un pointeur utilisateur).
+#
+# ⚠️ Le nom exact du champ "type" pour résoudre un sockaddr_un (AF_UNIX)
+# n'est pas garanti identique d'une version de Tetragon à l'autre — à
+# valider dans le lab avec `tetra getevents -o compact` pour confirmer
+# que sun_path est bien résolu en clair avant de se fier à la policy.
+# Si le casting automatique ne fonctionne pas, repliez-vous sur un match
+# sur l'argument brut (bytes) contenant la chaîne "docker.sock".
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: "block-docker-socket-connect-hardened"
+spec:
+  lsmhooks:
+    - hook: "security_socket_connect"
+      args:
+        - index: 1
+          type: "sockaddr_un"
+      selectors:
+        - matchArgs:
+            - index: 1
+              operator: "Postfix"
+              values:
+                - "docker.sock"
+          matchActions:
+            - action: Sigkill

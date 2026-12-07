@@ -1,0 +1,15 @@
+version: "3.8"
+
+services:
+  deploy-agent:
+    build: ./deploy-agent
+    container_name: northgate-deploy-agent
+    ports:
+      - "4000:4000"
+    volumes:
+      # LA faille structurelle du lab : le socket Docker de l'hôte est
+      # monté dans le conteneur applicatif. Nécessaire au rôle légitime
+      # de l'agent (lister/redéployer des conteneurs), mais c'est ce qui
+      # permet l'escape une fois qu'un attaquant est dans le conteneur.
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
