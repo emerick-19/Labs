@@ -1,4 +1,4 @@
-# Lab défensif — Injection de commande → Container escape → Enforcement Tetragon
+# Lab défensif Injection de commande → Container escape → Enforcement Tetragon
 
 Lab pédagogique pour masterclass RedTeam : chaîne complète **RCE applicative → pivot
 via socket Docker monté → escape vers l'hôte**, puis démonstration de l'enforcement
@@ -216,12 +216,3 @@ architecturale :
 5. Corriger la cause racine applicative : **toujours valider/échapper les entrées
    utilisateur** avant un appel shell — ici, une allowlist stricte sur le format d'une
    adresse IP/hostname aurait suffi à bloquer toute la chaîne dès l'étape 1.3.
-
-## Pour la présentation
-
-- Partie 1 (exploitation) : environ 10-12 minutes de démo live
-- Partie 2.2 à 2.4 (policy naïve qui marche) : 5 minutes — insister sur le faux
-  sentiment de sécurité
-- Partie 2.5 (bypass) : 3-4 minutes — le moment "aha" de la masterclass
-- Partie 2.6-2.7 (policy durcie) : 5 minutes — la vraie leçon : détection
-  comportementale > détection par signature d'outil
