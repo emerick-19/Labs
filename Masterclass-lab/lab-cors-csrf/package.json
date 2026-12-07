@@ -1,0 +1,13 @@
+{
+  "name": "cors-csrf-lab",
+  "version": "1.0.0",
+  "description": "Lab pédagogique : CORS mal configuré menant à un CSRF sur changement de mot de passe",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.6",
+    "express": "^4.19.2"
+  }
+}
